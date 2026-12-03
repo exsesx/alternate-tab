@@ -1,0 +1,60 @@
+name: Chrome Web Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag, such as v2.1.1; leave blank to build the selected branch"
+        required: false
+        type: string
+      publish:
+        description: "Submit for review and publish after approval"
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-web-store
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: chrome-web-store
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          check-latest: true
+          package-manager-cache: false
+
+      - run: node --test
+
+      - run: node scripts/package.mjs
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+
+      # Older tags may predate the uploader, so it always comes from the workflow revision.
+      - name: Check out the uploader from the workflow revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: .publisher
+          sparse-checkout: scripts/chrome-web-store.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Upload package and optionally submit for review
+        run: node .publisher/scripts/chrome-web-store.mjs
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+          CWS_PUBLISH: ${{ inputs.publish }}
