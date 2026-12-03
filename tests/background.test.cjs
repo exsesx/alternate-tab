@@ -150,7 +150,7 @@ test('manually visited tabs become the previous tab', async () => {
   assert.equal(b.tabMap.get(3).active, true);
 });
 
-test('history keeps at most 10 tabs', async () => {
+test('history keeps every visited open tab', async () => {
   const b = browser();
 
   for (let id = 10; id < 22; id++) {
@@ -159,10 +159,60 @@ test('history keeps at most 10 tabs', async () => {
     await b.flush();
   }
 
-  assert.equal(b.data.tabsHistory.length, 10);
+  assert.equal(b.data.tabsHistory.length, 14);
   assert.equal(b.data.tabsHistory[0], 21);
+  assert.equal(b.data.tabsHistory.at(-1), 1);
 });
 
+test('seeded history is not truncated by the first visit', async () => {
+  const tabs = Array.from({ length: 15 }, (_, i) => ({
+    id: i + 1, windowId: 1, active: i === 14, lastAccessed: i + 1,
+  }));
+  const b = browser({ history: null, tabs });
+
+  b.activate(14);
+  await b.flush();
+
+  assert.equal(b.data.tabsHistory.length, 15);
+});
+
+test('an exhausted history falls back to the most recently accessed tab', async () => {
+  const b = browser({ history: [2], tabs: [
+    { id: 1, windowId: 1, active: false, lastAccessed: 10 },
+    { id: 2, windowId: 1, active: true, lastAccessed: 30 },
+    { id: 3, windowId: 1, active: false, lastAccessed: 20 },
+  ] });
+
+  await b.switch();
+
+  assert.equal(b.tabMap.get(3).active, true);
+});
+
+test('history order wins over access time', async () => {
+  const b = browser({ history: [2, 1], tabs: [
+    { id: 1, windowId: 1, active: false, lastAccessed: 10 },
+    { id: 2, windowId: 1, active: true, lastAccessed: 30 },
+    { id: 3, windowId: 1, active: false, lastAccessed: 20 },
+  ] });
+
+  await b.switch();
+
+  assert.equal(b.tabMap.get(1).active, true);
+});
+
+test('rapid manual activations record every visited tab', async () => {
+  const b = browser({ tabs: [
+    { id: 1, windowId: 1, active: false }, { id: 2, windowId: 1, active: true },
+    { id: 3, windowId: 1, active: false },
+  ] });
+
+  b.activate(3);
+  b.activate(1);
+  await b.flush();
+  await b.switch();
+
+  assert.equal(b.tabMap.get(3).active, true);
+});
 test('activation in an unfocused window is not a visit', async () => {
   const b = browser({ tabs: [
     { id: 1, windowId: 1, active: false }, { id: 2, windowId: 1, active: true },
@@ -279,7 +329,7 @@ test('closing the previous tab falls back to the one visited before it', async (
   assert.equal(b.tabMap.get(3).active, true);
 });
 
-test('closed tabs do not push open tabs out of the history limit', async () => {
+test('closed tabs do not push open tabs out of the history', async () => {
   const b = browser();
 
   for (let id = 10; id < 20; id++) {
