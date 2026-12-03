@@ -1,44 +1,26 @@
 # Alternate Tab
 
-A Chrome extension that switches between your current tab and the previously active tab, including tabs in other windows.
+Press **Alt+Q** (Option+Q on Mac) to return to the tab you just left. Press it again to switch back. You can also pin Alternate Tab and click its toolbar button.
 
-## Features
+If the tab is in another window, Alternate Tab brings that window forward and restores it if you minimized it. You can use the shortcut in Chromium browsers such as Helium that don't offer Chrome's native two-tab toggle.
 
-- **Fast tab switching**: Instantly switch to your previous tab
-- **Multi-window support**: Works across different Chrome windows
-- **Memory efficient**: Maintains a clean history of up to 10 tabs
-- **Error resilient**: Automatically cleans up closed tabs from history
-- **Modern architecture**: Built with Manifest V3 and ES6+
+## Install from source
 
-## Installation
+Use Chrome 121 or later, or a compatible Chromium browser.
 
-1. Download or clone this repository
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable "Developer mode" (toggle in the top-right corner)
-4. Click "Load unpacked"
-5. Select the folder containing this extension
-6. The extension will appear in your extensions list
+1. Download and unpack this repository, or clone it.
+2. Open `chrome://extensions/` and turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder containing `manifest.json`.
 
-## Usage
-
-### Default Shortcut
-Press **Alt+Q** or click the pinned extension toolbar button to switch to the previously active tab. Press again to switch back.
-
-### Multiple Windows
-History is one list shared by all normal browser windows, so the previous tab can be in another window. A target in another window is activated first, then its window is restored if minimized and brought forward. Pressing again returns to the tab and window you came from.
-
-A tab counts as visited when it becomes the active tab of the focused window, or when its window gains focus. A tab that something activates in a background window is not a visit and does not replace your previous tab. Closing a window removes its tabs from history. A tab moved to another window keeps its place.
-
-Only tabs in normal browser windows enter history. Activity in popup windows, DevTools, and Picture-in-Picture does not replace your last visited tab. The PiP source tab remains eligible as an ordinary tab. Switching leaves PiP playback alone. If Chrome delivers the shortcut while PiP is focused, switching uses the last focused normal window.
-
-### Customizing the Shortcut
-1. Go to `chrome://extensions/shortcuts/`
-2. Find "Alternate Tab" in the list
-3. Click the pencil icon next to "Switch to the previously active tab"
-4. Set your preferred keyboard shortcut
+Visit two tabs and press Alt+Q. If the toolbar button works but the shortcut doesn't, open `chrome://extensions/shortcuts/` and assign an unused shortcut to **Switch to the previously active tab**.
 
 ### Using Ctrl+Tab
-The shortcut editor refuses `Ctrl+Tab`, but the API behind that page accepts it. Open `chrome://extensions/shortcuts/`, open DevTools on that page (the API exists only there), and run this in the console:
+
+If your browser offers “Switch between two most recently used tabs with Ctrl+Tab,” you can use that setting without installing Alternate Tab. For Helium, see [the feature request](https://github.com/imputnet/helium/issues/2997).
+
+Chrome's extension shortcut editor doesn't accept Ctrl+Tab. On Chrome 158, you could set it through the editor's internal API. This is optional, replaces the browser's usual Ctrl+Tab behavior, and may stop working after a browser update.
+
+Open `chrome://extensions/shortcuts/`, open DevTools on that page (the API exists only there), and run this in the console:
 
 ```js
 const extensions = await chrome.developerPrivate.getExtensionsInfo();
@@ -51,78 +33,31 @@ await chrome.developerPrivate.updateExtensionCommand({
 });
 ```
 
-On macOS this binds Control+Tab, shown as ⌃⇥. The binding replaces Chrome's own Ctrl+Tab (next tab), which stays available as Ctrl+PgDn on Windows and Linux and Cmd+Option+Right on macOS. The shortcut editor saves through this same call, so the binding is stored like any other custom shortcut and survives extension reloads. To undo it, set another shortcut in the editor.
+On Mac, this maps Control+Tab (⌃⇥). To move to the next tab in order, use Cmd+Option+Right on Mac or Ctrl+PgDn on Windows and Linux. To undo the change, clear or reassign the shortcut in the editor.
 
-`chrome.developerPrivate` is an internal Chrome API without compatibility guarantees. This was checked on Chrome 158.
+## Which tab counts as previous?
 
-## How it works
+Alternate Tab remembers visits across normal windows. Focusing a window counts as visiting its active tab. Moving a tab between windows keeps its place in the list. Background activations, popups, DevTools, and Picture-in-Picture don't count as visits. The tab that started Picture-in-Picture still counts; switching tabs leaves playback alone.
 
-The extension records the active tab in the focused normal browser window. Each shortcut or toolbar click checks the current tab and selects the most recently visited different tab. Complete operations run sequentially so rapid presses cannot read the same unfinished switch.
-
-The worker keeps no tab or window state in memory. Every press, tab activation, and window-focus change reads the live browser state and the stored history, so a worker restart changes nothing. These reads take well under a millisecond, against a few milliseconds for the tab activation itself.
-
-### Stored State
-
-The only state is a list of up to 10 tab IDs, most recent first, under the `tabsHistory` key in `chrome.storage.session`. Chrome holds that storage area in memory and never writes it to disk. The list contains no URLs or titles, and the extension does not request the `tabs` permission needed to read them.
-
-Entries leave the list in these cases:
-
-- **Tab closed**: its ID is removed, including every tab of a closed window.
-- **Tab ID replaced**: when Chrome gives a tab a new ID, for example after Memory Saver discards it, the new ID takes the old one's position.
-- **Limit reached**: the oldest ID drops off when an eleventh tab is visited.
-
-Chrome clears the whole list when the browser restarts and when the extension is reloaded, updated, or disabled. Tab IDs are valid only within one browser session, so nothing is carried over. The next press or visit then seeds the list from Chrome's `lastAccessed` values. This is a best-effort starting order, and subsequent visits establish the exact order.
-
-An ID that is stale anyway, or that belongs to a tab in a popup window, is skipped at switch time.
-
-## Browser Compatibility
-
-- **Chrome**: Version 121 or newer (Manifest V3)
-- **Chromium-based browsers**: Should work (Brave, Edge, etc.)
-- **Other browsers**: Not supported (uses Chrome Extension APIs)
+The extension keeps the IDs of visited open tabs in `chrome.storage.session`. Closing a tab removes its ID; when Chrome replaces an ID, the new one takes its place. The history survives service worker restarts. After a browser restart or extension reload, Alternate Tab uses Chrome's last-access times as its best estimate until you visit more tabs. If every tab in the history has closed, it falls back to the most recently accessed open tab. See the [privacy policy](PRIVACY.md).
 
 ## Development
 
-The extension is built with:
-- **Manifest V3**: Modern Chrome extension format
-- **Service Worker**: Background script that conserves resources
-- **Chrome Storage API**: Session tab history storage
-- **Chrome Tabs API**: Tab management and switching
-
-### Project Structure
-
-```
-├── manifest.json       # Extension configuration
-├── background.js       # Main extension logic
-├── tests/background.test.cjs # Chrome API event regression tests
-└── README.md          # This file
-```
-
-### Verification
-
-Run the regression suite with Node.js 18 or newer, without installing dependencies:
+Edit `background.js`, then reload Alternate Tab at `chrome://extensions/`. Run all tests (CI uses Node.js 26):
 
 ```sh
-node --test tests/background.test.cjs
+node --test
 ```
 
-The tests execute the real background script with simulated Chrome APIs. For a browser smoke test, reload the extension at `chrome://extensions/`, visit two tabs, and alternate repeatedly with both the shortcut and toolbar button. Repeat across two windows, with a minimized destination, and with PiP open. Browser shortcut delivery and native PiP behavior require this live check.
+The tests simulate Chrome's tab, window, and storage APIs. In a browser, try the shortcut and toolbar button twice within one window, then across two windows. Repeat with the destination minimized and with Picture-in-Picture playing.
 
-## Troubleshooting
+## Releasing
 
-### Extension Not Working
-1. Check that the extension is enabled in `chrome://extensions/`. After updating these files, click its Reload button and confirm version 2.0.0.
-2. Verify the keyboard shortcut is set in `chrome://extensions/shortcuts/`
-3. Visit at least two tabs in normal browser windows
+Build the store package with `node scripts/package.mjs`. It writes `release/alternate-tab-<version>.zip` with only the files the manifest references.
 
-### Shortcut Not Responding
-1. Try a different keyboard shortcut in case of conflicts
-2. Restart Chrome and try again
-3. Check Chrome DevTools console for any errors
+The **Chrome Web Store** workflow runs only when you start it from the Actions tab. Leave the tag blank to build the selected branch, or enter an existing tag such as `v2.1.1`, which must match the manifest version. With **publish** unchecked, it only uploads the package; checked, it also submits the version for review. Each upload needs a higher `version` in `manifest.json`.
 
-### Performance Issues
-The extension limits tab history to 10 entries and automatically cleans up closed tabs to maintain optimal performance.
-
+The workflow authenticates as a Google Cloud service account linked to the Chrome Web Store publisher. It needs the repository secret `CWS_SERVICE_ACCOUNT_JSON` (the account's JSON key) and the variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`. The Chrome Web Store API can't create items, so the first version has to be uploaded in the Developer Dashboard.
 ## License
 
 This project is provided as-is for educational and personal use.
