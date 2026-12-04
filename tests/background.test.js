@@ -1,10 +1,8 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+import { test } from 'bun:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
 
-const source = readFileSync(path.join(__dirname, '../background.js'), 'utf8');
+const source = await Bun.file(`${import.meta.dir}/../background.js`).text();
 
 function browser({ history = [2, 1], tabs, windows } = {}) {
   const listeners = {};

@@ -11,6 +11,10 @@ on:
         description: "Submit for review and publish after approval"
         default: false
         type: boolean
+      status_only:
+        description: "Only report the item's store status; upload nothing"
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -29,15 +33,13 @@ jobs:
         with:
           ref: ${{ inputs.tag != '' && format('refs/tags/{0}', inputs.tag) || github.sha }}
 
-      - uses: actions/setup-node@v7
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: "26"
-          check-latest: true
-          package-manager-cache: false
+          bun-version-file: .bun-version
 
-      - run: node --test
+      - run: bun test
 
-      - run: node scripts/package.mjs
+      - run: bun scripts/package.js
         env:
           RELEASE_TAG: ${{ inputs.tag }}
 
@@ -47,12 +49,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: .publisher
-          sparse-checkout: scripts/chrome-web-store.mjs
+          sparse-checkout: scripts/chrome-web-store.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
       - name: Upload package and optionally submit for review
-        run: node .publisher/scripts/chrome-web-store.mjs
+        run: bun .publisher/scripts/chrome-web-store.js
         env:
           CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}

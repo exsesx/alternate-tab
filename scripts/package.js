@@ -1,7 +1,6 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdir, rm } from 'node:fs/promises';
 
-const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
+const manifest = await Bun.file('manifest.json').json();
 const { version } = manifest;
 
 if (!/^\d+\.\d+\.\d+$/.test(version)) {
@@ -20,8 +19,13 @@ const files = [...new Set([
 ])].sort();
 
 const archive = `release/alternate-tab-${version}.zip`;
-mkdirSync('release', { recursive: true });
-rmSync(archive, { force: true });
-execFileSync('zip', ['-X', '-q', archive, ...files], { stdio: 'inherit' });
+await mkdir('release', { recursive: true });
+await rm(archive, { force: true });
+
+const zip = Bun.spawn(['zip', '-X', '-q', archive, ...files], { stdout: 'inherit', stderr: 'inherit' });
+
+if ((await zip.exited) !== 0) {
+  throw new Error('Packaging failed; install the zip command and retry');
+}
 
 console.log(`Packaged ${archive}: ${files.join(', ')}`);

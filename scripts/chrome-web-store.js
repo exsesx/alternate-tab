@@ -1,6 +1,4 @@
 import { createPrivateKey, sign } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { setTimeout as sleep } from "node:timers/promises";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const STORE_SCOPE = "https://www.googleapis.com/auth/chromewebstore";
@@ -54,8 +52,26 @@ function serviceAccountAssertion(value) {
   return `${message}.${signature}`;
 }
 
-// Official API v2. Upload-only unless publication is explicitly selected.
-export async function uploadToStore({ archive, env, request = fetch, wait = sleep }) {
+// Google's store API explains a refusal in error.message without echoing credentials. OAuth
+// responses can carry tokens, so their bodies stay out of CI logs.
+async function requestFailure(response, explain) {
+  let reason;
+
+  if (explain) {
+    reason = await response.json().then(
+      (body) => body?.error?.message,
+      () => undefined,
+    );
+  }
+
+  const detail = typeof reason === "string" ? `: ${reason.replace(/\s+/g, " ").slice(0, 500)}` : "";
+
+  return new Error(`Chrome Web Store request failed: HTTP ${response.status}${detail}`);
+}
+
+// Official API v2. Upload-only unless publication is explicitly selected; status-only reports
+// the item's state and uploads nothing.
+export async function uploadToStore({ archive, env, request = fetch, wait = Bun.sleep }) {
   for (const key of ["CWS_SERVICE_ACCOUNT_JSON", "CWS_PUBLISHER_ID", "CWS_EXTENSION_ID"]) {
     if (!env[key]) {
       throw new Error(`Missing ${key}; see the Releasing section of README.md`);
@@ -66,8 +82,7 @@ export async function uploadToStore({ archive, env, request = fetch, wait = slee
     const response = await request(url, { ...options, signal: AbortSignal.timeout(60000) });
 
     if (!response.ok) {
-      // Do not echo OAuth bodies, bearer tokens, or credentials into CI logs.
-      throw new Error(`Chrome Web Store request failed: HTTP ${response.status}`);
+      throw await requestFailure(response, url !== TOKEN_URL);
     }
 
     return response.json();
@@ -88,6 +103,14 @@ export async function uploadToStore({ archive, env, request = fetch, wait = slee
   const headers = { Authorization: `Bearer ${token.access_token}` };
   const item = `publishers/${encodeURIComponent(env.CWS_PUBLISHER_ID)}/items/${encodeURIComponent(env.CWS_EXTENSION_ID)}`;
   const api = `https://chromewebstore.googleapis.com/v2/${item}`;
+
+  if (env.CWS_STATUS_ONLY === "true") {
+    const status = await json(`${api}:fetchStatus`, { headers });
+    delete status.publicKey;
+    console.log(JSON.stringify(status, null, 2));
+
+    return;
+  }
 
   const upload = await json(`https://chromewebstore.googleapis.com/upload/v2/${item}:upload`, {
     method: "POST",
@@ -126,11 +149,12 @@ export async function uploadToStore({ archive, env, request = fetch, wait = slee
 }
 
 if (import.meta.main) {
-  const { version } = JSON.parse(await readFile("manifest.json", "utf8"));
-  const path = `release/alternate-tab-${version}.zip`;
-  const archive = await readFile(path).catch(() => {
-    throw new Error(`Missing ${path}; run node scripts/package.mjs first`);
-  });
+  const { version } = await Bun.file("manifest.json").json();
+  const archive = Bun.file(`release/alternate-tab-${version}.zip`);
 
-  await uploadToStore({ archive: new Blob([archive]), env: process.env });
+  if (!(await archive.exists())) {
+    throw new Error("Run bun scripts/package.js before uploading");
+  }
+
+  await uploadToStore({ archive, env: process.env });
 }

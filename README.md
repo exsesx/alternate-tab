@@ -43,19 +43,19 @@ The extension keeps the IDs of visited open tabs in `chrome.storage.session`. Cl
 
 ## Development
 
-Edit `background.js`, then reload Alternate Tab at `chrome://extensions/`. Run all tests (CI uses Node.js 26):
+Edit `background.js`, then reload Alternate Tab at `chrome://extensions/`. Run all tests with [Bun](https://bun.sh) (the version CI uses is in `.bun-version`):
 
 ```sh
-node --test
+bun test
 ```
 
 The tests simulate Chrome's tab, window, and storage APIs. In a browser, try the shortcut and toolbar button twice within one window, then across two windows. Repeat with the destination minimized and with Picture-in-Picture playing.
 
 ## Releasing
 
-Build the store package with `node scripts/package.mjs`. It writes `release/alternate-tab-<version>.zip` with only the files the manifest references.
+Build the store package with `bun scripts/package.js`. It writes `release/alternate-tab-<version>.zip` with only the files the manifest references.
 
-The **Chrome Web Store** workflow runs only when you start it from the Actions tab. Leave the tag blank to build the selected branch, or enter an existing tag such as `v2.1.1`, which must match the manifest version. With **publish** unchecked, it only uploads the package; checked, it also submits the version for review. Each upload needs a higher `version` in `manifest.json`.
+The **Chrome Web Store** workflow runs only when you start it from the Actions tab. Leave the tag blank to build the selected branch, or enter an existing tag such as `v2.1.1`, which must match the manifest version. With **publish** unchecked, it only uploads the package; checked, it also submits the version for review. **status_only** reports the item's review and upload state without uploading anything. Each upload needs a higher `version` in `manifest.json`.
 
 The workflow authenticates as a Google Cloud service account linked to the Chrome Web Store publisher. It needs the repository secret `CWS_SERVICE_ACCOUNT_JSON` (the account's JSON key) and the variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`. The Chrome Web Store API can't create items, so the first version has to be uploaded in the Developer Dashboard.
 ## License
