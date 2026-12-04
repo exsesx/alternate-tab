@@ -8,13 +8,11 @@
 
 Press Alt+Q to jump back to the tab you just left, even in another window. Press it again to return. On Mac, use Option+Q.
 
-You can also click the pinned toolbar button. If you minimized the window that holds your previous tab, Alternate Tab restores it for you.
+Prefer Ctrl+Tab? Run a one-time snippet in DevTools on chrome://extensions/shortcuts/, and Ctrl+Tab switches to your previous tab instead. It replaces the browser's usual Ctrl+Tab and relies on an internal browser API, tested in Chrome 158 and Helium. Setup: https://github.com/exsesx/alternate-tab#using-ctrltab
 
-Choose your shortcut at chrome://extensions/shortcuts/. Prefer Ctrl+Tab? The README covers an optional setup using an internal browser API tested on Chrome 158. It replaces the browser's usual Ctrl+Tab shortcut and may not work in other versions.
+You can also click the pinned toolbar button. If you minimized the window that holds your previous tab, Alternate Tab restores it for you. To pick a different shortcut, open chrome://extensions/shortcuts/.
 
 Alternate Tab keeps the IDs of visited open tabs in memory on your device. It doesn't read page URLs, titles, or content and sends no data anywhere.
-
-Ctrl+Tab setup: https://github.com/exsesx/alternate-tab#using-ctrltab
 
 - Category: Productivity / Tools
 - Language: English
@@ -29,6 +27,7 @@ Ctrl+Tab setup: https://github.com/exsesx/alternate-tab#using-ctrltab
 | Store icon, 128 × 128 | `icons/icon-128.png` |
 | First screenshot, 1280 × 800 | `release/store-screenshot-1280x800.png` |
 | Second screenshot, 1280 × 800 | `release/store-shortcut-1280x800.png` |
+| Third screenshot, 1280 × 800 | `release/store-ctrltab-1280x800.png` |
 | Small promo tile, 440 × 280 | `release/store-tile-440x280.png` |
 
 ## Privacy practices

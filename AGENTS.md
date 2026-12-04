@@ -17,11 +17,11 @@ Google reviews every submitted version; publication is out of your hands after s
 
 `PRIVACY.md`, `release/store-listing.md`, and the README make public claims about what the extension stores and which permissions it uses. When a change touches `chrome.storage`, permissions, or the data the worker reads, update all three in the same commit. The store's privacy disclosures in the dashboard repeat the listing's wording, so tell the user when those need editing by hand.
 
-The store images in `release/` show the Alt+Q shortcut and the shortcut settings page. If the default shortcut, command name, or icon changes, tell the user the images are stale; their generator is not in the repository.
+The store images in `release/` show the Alt+Q shortcut, the shortcut settings page, and the Ctrl+Tab console snippet. If the default shortcut, command name, or icon changes, tell the user the images are stale; their generator is not in the repository.
 
 ## Gotchas
 
 - The store's extension ID (`CWS_EXTENSION_ID` repository variable) differs from the ID of an unpacked local copy.
 - The Chrome Web Store API cannot create items or edit the listing text; only package uploads and submissions are automated.
-- The README's Ctrl+Tab setup relies on the internal `chrome.developerPrivate` API, last verified on Chrome 158. Keep its version note accurate if you reverify it.
+- The README's Ctrl+Tab setup relies on the internal `chrome.developerPrivate` API, last verified on Chrome 158 and Helium 0.22. Keep its version note accurate if you reverify it.
 - `release/*.zip` is gitignored; build it with `node scripts/package.mjs` rather than zipping by hand.
