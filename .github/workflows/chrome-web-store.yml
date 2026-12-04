@@ -60,3 +60,4 @@ jobs:
           CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
           CWS_PUBLISH: ${{ inputs.publish }}
+          CWS_STATUS_ONLY: ${{ inputs.status_only }}
