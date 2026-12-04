@@ -57,7 +57,7 @@ Build the store package with `bun scripts/package.js`. It writes `release/altern
 
 The **Chrome Web Store** workflow runs only when you start it from the Actions tab. Leave the tag blank to build the selected branch, or enter an existing tag such as `v2.1.1`, which must match the manifest version. With **publish** unchecked, it only uploads the package; checked, it also submits the version for review. **status_only** reports the item's review and upload state without uploading anything. Each upload needs a higher `version` in `manifest.json`.
 
-The workflow authenticates as a Google Cloud service account linked to the Chrome Web Store publisher. It needs the repository secret `CWS_SERVICE_ACCOUNT_JSON` (the account's JSON key) and the variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`. The Chrome Web Store API can't create items, so the first version has to be uploaded in the Developer Dashboard.
+The workflow uploads with [chrome-web-store-action](https://github.com/exsesx/chrome-web-store-action) and authenticates as a Google Cloud service account linked to the Chrome Web Store publisher. It needs the repository secret `CWS_SERVICE_ACCOUNT_JSON` (the account's JSON key) and the variables `CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID`. The Chrome Web Store API can't create items, so the first version has to be uploaded in the Developer Dashboard.
 ## License
 
 This project is provided as-is for educational and personal use.

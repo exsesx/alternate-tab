@@ -1,6 +1,6 @@
 # Alternate Tab
 
-Manifest V3 extension with no build step: `background.js` is the whole extension. Use Bun, not Node. Run `bun test` before any commit; it covers the extension and the store uploader.
+Manifest V3 extension with no build step: `background.js` is the whole extension. Use Bun, not Node. Run `bun test` before any commit; it covers the extension.
 
 ## Releasing
 
@@ -23,6 +23,6 @@ The store images in `release/` show the Alt+Q shortcut, the shortcut settings pa
 
 - The store's extension ID (`CWS_EXTENSION_ID` repository variable) differs from the ID of an unpacked local copy.
 - The Chrome Web Store API cannot create items or edit the listing text; only package uploads and submissions are automated.
-- `scripts/chrome-web-store.js` and its test are copied from `exsesx/helium-new-tab`, which shares the publisher and service account. Port uploader fixes in both directions.
+- The workflow uploads through `exsesx/chrome-web-store-action@v1`, shared with `exsesx/helium-new-tab` along with the publisher and service account. Fix uploader bugs in that repository.
 - The README's Ctrl+Tab setup relies on the internal `chrome.developerPrivate` API, last verified on Chrome 158 and Helium 0.22. Keep its version note accurate if you reverify it.
 - `release/*.zip` is gitignored; build it with `bun scripts/package.js` rather than zipping by hand.
