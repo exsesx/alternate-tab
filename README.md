@@ -18,7 +18,7 @@ Visit two tabs and press Alt+Q. If the toolbar button works but the shortcut doe
 
 If your browser offers “Switch between two most recently used tabs with Ctrl+Tab,” you can use that setting without installing Alternate Tab. For Helium, see [the feature request](https://github.com/imputnet/helium/issues/2997).
 
-Chrome's extension shortcut editor doesn't accept Ctrl+Tab. In Chrome 158 and Helium 0.22, you can set it through the editor's internal API. This is optional, replaces the browser's usual Ctrl+Tab behavior, and may stop working after a browser update.
+Chrome's extension shortcut editor doesn't accept Ctrl+Tab. The editor’s internal API registered it in Chrome for Testing 160 and Helium 0.23 on macOS. This is optional, replaces the browser's usual Ctrl+Tab behavior, and may stop working after a browser update.
 
 Open `chrome://extensions/shortcuts/`, open DevTools on that page (the API exists only there), and run this in the console:
 
@@ -50,6 +50,8 @@ bun test
 ```
 
 The tests simulate Chrome's tab, window, and storage APIs. In a browser, try the shortcut and toolbar button twice within one window, then across two windows. Repeat with the destination minimized and with Picture-in-Picture playing.
+
+Rebuild the [store artwork](release/artwork/README.md) with `bun release/artwork/render.js`. This is separate from packaging.
 
 ## Releasing
 

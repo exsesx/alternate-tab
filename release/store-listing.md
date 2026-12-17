@@ -8,7 +8,7 @@
 
 Press Alt+Q to jump back to the tab you just left, even in another window. Press it again to return. On Mac, use Option+Q.
 
-Prefer Ctrl+Tab? Run a one-time snippet in DevTools on chrome://extensions/shortcuts/, and Ctrl+Tab switches to your previous tab instead. It replaces the browser's usual Ctrl+Tab and relies on an internal browser API, tested in Chrome 158 and Helium. Setup: https://github.com/exsesx/alternate-tab#using-ctrltab
+Prefer Ctrl+Tab? Run a one-time snippet in DevTools on chrome://extensions/shortcuts/, and Ctrl+Tab switches to your previous tab instead. It replaces the browser's usual Ctrl+Tab and relies on an internal browser API, tested in Chrome for Testing 160 and Helium 0.23 on macOS. Setup: https://github.com/exsesx/alternate-tab#using-ctrltab
 
 You can also click the pinned toolbar button. If you minimized the window that holds your previous tab, Alternate Tab restores it for you. To pick a different shortcut, open chrome://extensions/shortcuts/.
 
@@ -29,6 +29,7 @@ Alternate Tab keeps the IDs of visited open tabs in memory on your device. It do
 | Second screenshot, 1280 × 800 | `release/store-shortcut-1280x800.png` |
 | Third screenshot, 1280 × 800 | `release/store-ctrltab-1280x800.png` |
 | Small promo tile, 440 × 280 | `release/store-tile-440x280.png` |
+| Marquee, 1400 × 560 | `release/store-marquee-1400x560.png` |
 
 ## Privacy practices
 

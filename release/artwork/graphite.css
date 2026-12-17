@@ -1,0 +1,370 @@
+:root {
+  color-scheme: dark;
+  --ink: #f6f6f6;
+  --soft: #bebebe;
+  --ground: #101010;
+  --pane: #212121;
+  --inset: 72px;
+  font: 500 24px/1.35 "Geist", system-ui, sans-serif;
+  letter-spacing: -.025em;
+  color: var(--ink);
+  background: var(--ground);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+body, h1, h2, p, pre { margin: 0; }
+main { display: none; position: relative; overflow: hidden; isolation: isolate; }
+main:target { display: block; }
+
+.poster {
+  padding: 58px var(--inset);
+  width: 1280px;
+  height: 800px;
+  background:
+    radial-gradient(ellipse 75% 95% at 87% 45%, #383838 0%, #222 44%, transparent 88%),
+    linear-gradient(115deg, #191919, #0d0d0d 62%);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 30px;
+  font-weight: 580;
+  letter-spacing: -.039em;
+}
+
+header img { width: 48px; height: 48px; }
+
+h1 {
+  margin-top: 55px;
+  font-size: 76px;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -.049em;
+}
+
+p {
+  margin-top: 21px;
+  font-size: 29px;
+  font-weight: 430;
+  line-height: 1.36;
+  letter-spacing: -.021em;
+  color: var(--soft);
+}
+
+/* Silvery keycaps pick up the same light as the toolbar icon. */
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  margin-top: 52px;
+  font-size: 45px;
+}
+
+.keys b {
+  font: 380 .85em/1 system-ui;
+  color: var(--soft);
+}
+
+kbd {
+  position: relative;
+  min-width: 2.08em;
+  padding-inline: .62em;
+  height: 1.94em;
+  border-radius: .42em;
+  display: grid;
+  place-content: center;
+  font-family: inherit;
+  font-weight: 570;
+  letter-spacing: -.035em;
+  color: #191919;
+  background: linear-gradient(161deg, #fff, #ddd 45%, #b6b6b6);
+  box-shadow:
+    inset 0 2px 2px white,
+    inset 0 0 0 1.5px #fff9,
+    inset 0 -3px 4px #0001,
+    0 2px 0 #848484, 0 8px 0 #797979, 0 11px 1px #515151,
+    0 14px 5px #0009, 0 22px 32px #0007;
+  text-shadow: 0 1px 1px #fff8;
+}
+
+#switch h1 { margin-top: 92px; font-size: 83px; }
+#switch .platform { margin-top: 36px; font-size: 22px; color: var(--soft); }
+
+.browser, .settings, .console {
+  border-radius: 24px;
+  background: #232323;
+  overflow: hidden;
+  box-shadow: 0 2px 1px #0009, 0 18px 34px #0004, 0 40px 90px #0005, 0 0 0 1px #ffffff38;
+}
+
+.browser {
+  width: 568px;
+  position: absolute;
+  border-radius: 21px;
+}
+
+.guide { top: 89px; left: 589px; }
+.notes { top: 413px; left: 654px; }
+
+.tabs {
+  display: flex;
+  padding: 12px 0 0 18px;
+  height: 55px;
+  align-items: center;
+  background: #262626;
+  box-shadow: inset 0 1px 0 #fff2;
+}
+
+.tabs i, .address i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  background: #898989;
+  border-radius: 50%;
+  box-shadow: 18px 0 #727272, 36px 0 #626262;
+  margin: 0 57px 10px 0;
+}
+
+.tabs div {
+  padding: 0 16px;
+  width: 192px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -.025em;
+  color: #bebebe;
+}
+
+.tabs .active { background: #424242; color: #fff; border-radius: 13px 13px 0 0; }
+.tabs div::after { content: "×"; margin-left: auto; font-size: 19px; font-weight: 350; }
+.tabs::after { content: "+"; color: #ddd; margin-left: 14px; font: 400 24px/1 system-ui; }
+
+.peak {
+  width: 17px;
+  height: 15px;
+  clip-path: polygon(0 100%, 38% 24%, 53% 56%, 74% 8%, 100% 100%);
+  background: currentColor;
+}
+
+.note {
+  width: 15px;
+  height: 17px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(#303030 0 2px, transparent 2px 4px) center 5px / 9px 10px no-repeat, currentColor;
+}
+
+.landscape {
+  position: relative;
+  border-top: 6px solid #424242;
+  height: 342px;
+}
+
+.landscape img { width: 100%; height: 100%; object-fit: cover; }
+.landscape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 52% 39% at 15% 60%, #0009, transparent),
+    linear-gradient(transparent 27%, #0007 65%, #0002);
+}
+
+.place {
+  position: absolute;
+  bottom: 98px;
+  left: 29px;
+  color: white;
+  font: 48px/1.1 Georgia, serif;
+  letter-spacing: -.05em;
+}
+
+.place small {
+  display: block;
+  font: 550 12px/1.6 "Geist", system-ui;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  margin-bottom: 4px;
+}
+
+.paper {
+  background: linear-gradient(140deg, #343434, #1d1d1d);
+  border-top: 6px solid #424242;
+  padding: 29px 35px 36px;
+}
+
+h2 { font-size: 34px; font-weight: 580; letter-spacing: -.033em; margin-bottom: 12px; }
+
+.todo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 21px;
+  font-weight: 440;
+  line-height: 2.23;
+  letter-spacing: -.024em;
+  color: #eee;
+}
+
+.todo::before {
+  content: "";
+  line-height: 1;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid #a7a7a7;
+}
+
+.done { color: #bfbfbf; }
+.done::before {
+  content: "✓";
+  color: #111;
+  background: #eee;
+  border-color: #eee;
+  text-align: center;
+  font: 800 14px/17px system-ui;
+}
+
+#shortcut, #ctrl {
+  background:
+    radial-gradient(ellipse 75% 75% at 75% 92%, #464646, transparent 80%),
+    linear-gradient(120deg, #1d1d1d, #101010 75%);
+}
+
+.settings { margin-top: 33px; background: #171717; padding: 0 14px 14px; }
+
+.address {
+  height: 66px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.address i { position: absolute; inset: 27px auto auto 15px; }
+samp, pre { font-family: "Geist Mono", ui-monospace, monospace; }
+samp { font-size: 21px; color: #d7d7d7; letter-spacing: -.025em; }
+.card { position: relative; }
+.card img { display: block; width: 100%; border-radius: 14px; }
+.card::after {
+  content: "";
+  position: absolute;
+  left: 56.53%;
+  top: 82.75%;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 2px solid #fff;
+  background: #fff1;
+  transform: translate(-50%, -50%);
+}
+
+.cursor {
+  z-index: 1;
+  position: absolute;
+  width: 46px;
+  left: 57.1%;
+  top: 84%;
+  filter: drop-shadow(0 3px 4px #000b);
+}
+
+#ctrl .keys { position: absolute; right: 72px; top: 166px; margin: 0; font-size: 40px; }
+.console { margin-top: 44px; background: #171717; }
+.console-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 30px;
+  background: #292929;
+  border-bottom: 1px solid #494949;
+  font-size: 22px;
+}
+.console-title strong { font-weight: 560; }
+.console-title samp { font-size: 18px; }
+
+pre {
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.46;
+  letter-spacing: -.012em;
+  color: #c8c8c8;
+  padding: 24px 31px 29px;
+}
+pre strong { font-weight: 650; color: white; }
+pre em { color: #e8e8e8; font-style: normal; font-weight: 570; }
+
+/* Promo images */
+#tile { width: 440px; height: 280px; }
+#marquee { width: 1400px; height: 560px; }
+
+.keyboard {
+  --side: 155px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  display: grid;
+  grid-template-columns: repeat(5, var(--side));
+  gap: calc(.092 * var(--side));
+  transform: translate(-50%, -50%) rotate(-12deg) skewX(-5deg) scaleY(.94);
+  background: #0c0c0c;
+}
+
+.keyboard > div {
+  aspect-ratio: 1;
+  background: linear-gradient(155deg,#414141,#191919 80%);
+  box-shadow:
+    inset 0 2px 2px #646464,
+    inset 0 0 0 1px #ffffff18,
+    0 5px 0 #111, 0 8px 0 #0e0e0e,
+    0 12px 7px #000, 0 15px 20px #000a;
+  border-radius: 22%;
+}
+
+.keyboard > div:not(.silver)::before {
+  content: "";
+  display: block;
+  margin: 4%;
+  height: 90%;
+  border-radius: 21%;
+  background: linear-gradient(158deg,#323232,#202020);
+  box-shadow: inset 1px 2px 2px #fff1, inset -1px -2px 2px #1117;
+}
+
+.keyboard .silver {
+  background: #666;
+  box-shadow: 0 7px 0 #595959, 0 10px 0 #333, 0 14px 11px #000b, 0 12px 23px #0009;
+  transform: translateY(-4%);
+}
+
+.silver img { position: relative; top: -3%; display: block; width: 100%; }
+#tile::after, #marquee::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, transparent 36%, #0009 100%);
+}
+
+#marquee .keyboard { --side: 278px; left: 74%; }
+#marquee::before {
+  background: linear-gradient(90deg, #101010 3%, #101010 25%, #101010de 43%, transparent 65%),
+    radial-gradient(ellipse 55% 75% at 74% 50%, transparent 24%, #0006 105%);
+  z-index: 1;
+}
+
+.wordmark {
+  position: absolute;
+  top: 49%;
+  transform: translateY(-50%);
+  left: 80px;
+  z-index: 2;
+}
+
+.wordmark h1 { font-size: 90px; margin: 0; }
+.wordmark p { font-size: 41px; margin-top: 17px; letter-spacing: -.032em; }

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Alternate Tab</title>
+  <link rel="stylesheet" href="graphite.css">
+</head>
+<body>
+  <main class="poster" id="switch">
+    <header><img src="../../icons/source.svg" alt="">Alternate Tab</header>
+    <div class="intro">
+      <h1>Back to your<br>last tab.</h1>
+      <p>Press again to return.<br>Works across windows, too.</p>
+      <div class="keys"><kbd>Alt</kbd><b>+</b><kbd>Q</kbd></div>
+      <p class="platform">Option + Q on Mac</p>
+    </div>
+
+    <div class="browser guide">
+      <div class="tabs">
+        <i></i>
+        <div class="active"><span class="peak"></span>Iceland guide</div>
+        <div><span class="note"></span>Trip notes</div>
+      </div>
+      <div class="landscape">
+        <img src="vestrahorn.png" alt="">
+        <div class="place"><small>South coast</small>Vestrahorn</div>
+      </div>
+    </div>
+
+    <div class="browser notes">
+      <div class="tabs">
+        <i></i>
+        <div><span class="peak"></span>Iceland guide</div>
+        <div class="active"><span class="note"></span>Trip notes</div>
+      </div>
+      <div class="paper">
+        <h2>Iceland road trip</h2>
+        <div class="todo done">Book a car in Reykjavík</div>
+        <div class="todo">Hike to Skógafoss</div>
+        <div class="todo">Catch sunrise at Vestrahorn</div>
+      </div>
+    </div>
+  </main>
+
+  <main class="poster" id="shortcut">
+    <header><img src="../../icons/source.svg" alt="">Alternate Tab</header>
+    <h1>Choose your shortcut.</h1>
+    <p>Click the pencil on the second row, then press your new keys.</p>
+
+    <div class="settings">
+      <div class="address"><i></i><samp>chrome://extensions/shortcuts/</samp></div>
+      <div class="card">
+        <img src="shortcuts.png" alt="Alternate Tab shortcut settings">
+        <svg class="cursor" viewBox="0 0 40 48" aria-hidden="true">
+          <path d="M5 3v35l9-8 7 15 7-3-7-15h13Z" stroke-width="2.7" stroke-linejoin="round" fill="#141414" stroke="#fff"/>
+        </svg>
+      </div>
+    </div>
+  </main>
+
+  <main class="poster" id="ctrl">
+    <header><img src="../../icons/source.svg" alt="">Alternate Tab</header>
+    <h1>Prefer Ctrl+Tab?</h1>
+    <p>Follow the one-time setup on GitHub.<br>It replaces your browser’s usual Ctrl+Tab shortcut.</p>
+    <div class="keys"><kbd>Ctrl</kbd><b>+</b><kbd>Tab</kbd></div>
+    <div class="console">
+      <div class="console-title"><strong>DevTools</strong> <samp>chrome://extensions/shortcuts/</samp></div>
+      <pre><em>const</em> extensions = <em>await</em> chrome.developerPrivate.getExtensionsInfo();
+<em>const</em> { id } = extensions.find(extension =&gt; extension.name === <strong>'Alternate Tab'</strong>);
+
+<em>await</em> chrome.developerPrivate.updateExtensionCommand({
+  extensionId: id,
+  commandName: <strong>'switch-to-previous-tab'</strong>,
+  keybinding: <strong>'Ctrl+Tab'</strong>,
+});</pre>
+    </div>
+  </main>
+
+  <main id="tile">
+    <div class="keyboard"></div>
+  </main>
+
+  <main id="marquee">
+    <div class="keyboard"></div>
+    <div class="wordmark">
+      <h1>Alternate Tab</h1>
+      <p>Back to your last tab.</p>
+    </div>
+  </main>
+
+  <script>
+    for (const board of document.querySelectorAll('.keyboard')) {
+      for (let i = 0; i < 25; i++) {
+        const cap = document.createElement('div');
+
+        if (i === 12) {
+          cap.className = 'silver';
+          const mark = new Image();
+          mark.src = '../../icons/source.svg';
+          cap.append(mark);
+        }
+
+        board.append(cap);
+      }
+    }
+  </script>
+</body>
+</html>
