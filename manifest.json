@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Alternate Tab",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "minimum_chrome_version": "121",
   "description": "Switch to the previously active tab with a keyboard shortcut",
   "homepage_url": "https://github.com/exsesx/alternate-tab",
